@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>URL Shortener</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            width: 400px;
+            text-align: center;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            margin-bottom: 15px;
+            font-size: 14px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #5a67d8;
+        }
+
+        #result {
+            margin-top: 20px;
+        }
+
+        .link-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f1f1f1;
+            padding: 10px;
+            border-radius: 6px;
+        }
+
+        .copy-btn {
+            margin-left: 10px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .loading {
+            margin-top: 10px;
+            font-size: 14px;
+            color: gray;
+        }
+
+        .success {
+            color: green;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h1>🔗 URL Shortener</h1>
+
+    <input type="text" id="urlInput" placeholder="Paste your long URL here..." />
+    <button onclick="shortenUrl()">Shorten URL</button>
+
+    <div id="loading" class="loading"></div>
+    <div id="result"></div>
+</div>
+
+<script>
+async function shortenUrl() {
+    const originalUrl = document.getElementById('urlInput').value;
+
+    if (!originalUrl) {
+        alert("Enter URL");
+        return;
+    }
+
+    try {
+        const response = await fetch('http://localhost:5000/shorten', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ originalUrl })
+        });
+
+        const data = await response.json();
+
+        console.log("API Response:", data); // 🔥 MUST CHECK
+
+        if (!data.shortUrl) {
+            alert("Short URL not generated");
+            return;
+        }
+
+        document.getElementById('result').innerHTML = `
+            <a href="${data.shortUrl}" target="_blank">
+                ${data.shortUrl}
+            </a>
+        `;
+
+    } catch (error) {
+        console.error(error);
+    }
+}
+</script>
+
+</body>
+</html>
